@@ -36,6 +36,10 @@ A proposta é transformar o planejamento financeiro em algo mais prático, permi
 
 A tela inicial apresenta a identidade visual do TANTAN e permite começar a organizar os objetivos financeiros.
 
+<p align="center">
+  <img src="capturas%20de%20tela/tela_inicial.png" width="85%" alt="Tela inicial do TANTAN">
+</p>
+
 ### Criação e personalização de objetivos
 
 O usuário pode criar objetivos personalizados, escolhendo:
@@ -51,6 +55,11 @@ O usuário pode criar objetivos personalizados, escolhendo:
 
 O planejamento também permite selecionar os dias ativos e personalizar o calendário de acordo com a rotina de trabalho.
 
+<p align="center">
+  <img src="capturas%20de%20tela/nome.objetivo.png" width="45%" alt="Personalização do objetivo">
+  <img src="capturas%20de%20tela/nome.objetivo2.png" width="45%" alt="Configuração do objetivo">
+</p>
+
 ### Painel de acompanhamento financeiro
 
 Cada objetivo possui um painel com informações importantes:
@@ -63,6 +72,10 @@ Cada objetivo possui um painel com informações importantes:
 - Quantidade de dias restantes.
 
 O painel também disponibiliza atalhos para acessar o extrato, editar o objetivo, consultar os gráficos e adicionar dinheiro.
+
+<p align="center">
+  <img src="capturas%20de%20tela/painel.png" width="65%" alt="Painel de acompanhamento financeiro">
+</p>
 
 ### Registro de depósitos
 
@@ -85,6 +98,11 @@ Durante o registro de valores, também é possível informar os gastos relaciona
 - Multas.
 
 Esses registros ajudam a visualizar melhor os custos da atividade e acompanhar o resultado financeiro.
+
+<p align="center">
+  <img src="capturas%20de%20tela/deposito.png" width="45%" alt="Registro de depósito">
+  <img src="capturas%20de%20tela/deposito2.png" width="45%" alt="Registro de custos operacionais">
+</p>
 
 ## Principais funcionalidades
 
