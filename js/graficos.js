@@ -1,128 +1,25 @@
-(() => {
-  const id = BrainFlow.activeId(),
-  o = BrainFlow.getObjective(id);
-  if (!o) {
-    location.href = 'index.html';
-    return;
-  }
-  BrainFlow.setActive(id);
-  const $ = id => document.getElementById(id);
-  $('chart-objective').textContent = `Evolução financeira do objetivo ${o.name}.`;
-  const metric = BrainFlow.metrics(o);
-  $('chart-goal').textContent = BrainFlow.moneyText(o.goalCents);
-  $('chart-total').textContent = BrainFlow.moneyText(metric.actual);
-  $('chart-progress').textContent = `${metric.progress.toFixed(1).replace('.',',')}%`;
-  $('chart-remaining').textContent = BrainFlow.moneyText(metric.remaining);
-  const sum = values => values.reduce((a,
-  b) => a + b,
-  0),
-  iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  function draw(targetId,
-  labels,
-  values,
-  withDate = false) {
-    const root = $(targetId);
-    root.replaceChildren();
-    const max = Math.max(1,
-    ...values);
-    values.forEach((value,
-    i) => {
-      const col = document.createElement('div');
-      col.className = 'bar-col';
-      const bar = document.createElement('div');
-      bar.className = 'bar';
-      bar.style.height = `${Math.max(2,value/max*100)}%`;
-      const amount = document.createElement('em');
-      amount.textContent = value ? BrainFlow.moneyText(value).replace(',00',
-      ''): '—';
-      bar.append(amount);
-      const label = document.createElement('span');
-      if (withDate) {
-        label.className = 'bar-day';
-        const weekday = document.createElement('small');
-        weekday.textContent = labels[i].day;
-        const day = document.createElement('strong');
-        day.textContent = labels[i].date;
-        label.append(weekday,
-        day)
-      } else label.textContent = labels[i];
-      col.append(bar,
-      label);
-      root.append(col);
-    });
-  }
-  let weekOffset = 0;
-  function renderWeek() {
-    const now = new Date();
-    now.setHours(0,
-    0,
-    0,
-    0);
-    const day = now.getDay(),
-    monday = new Date(now);
-    monday.setDate(now.getDate() - (day === 0 ? 6: day - 1) + weekOffset * 7);
-    const labels = [],
-    values = [];
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(monday);
-      d.setDate(monday.getDate() + i);
-      labels.push({
-        day: ['Dom',
-        'Seg',
-        'Ter',
-        'Qua',
-        'Qui',
-        'Sex',
-        'Sáb'][d.getDay()],
-        date: d.getDate()
-      });
-      values.push(BrainFlow.recordTotal(o,
-      r => r.dateISO === iso(d)));
-    }
-    draw('weekly-chart',
-    labels,
-    values,
-    true);
-    $('week-total').textContent = BrainFlow.moneyText(sum(values));
-    const sunday = new Date(monday);
-    sunday.setDate(monday.getDate() + 6);
-    $('week-range').textContent = `${BrainFlow.fmtDate(iso(monday))} a ${BrainFlow.fmtDate(iso(sunday))}`;
-    $('week-next').disabled = weekOffset >= 0;
-  }
-  $('week-prev').addEventListener('click',
-  () => {
-    weekOffset--;
-    renderWeek()
-  });
-  $('week-next').addEventListener('click',
-  () => {
-    if (weekOffset < 0) {
-      weekOffset++;
-      renderWeek()
-    }
-  });
-  renderWeek();
-  const now = new Date(),
-  year = now.getFullYear(),
-  month = now.getMonth(),
-  monthLabels = [],
-  monthValues = [],
-  daysInMonth = new Date(year,
-  month + 1,
-  0).getDate(),
-  weeks = Math.ceil(daysInMonth / 7);
-  for (let i = 0; i < weeks; i++) {
-    monthLabels.push(`Sem ${i+1}`);
-    const first = i * 7 + 1,
-    last = Math.min((i + 1) * 7,
-    daysInMonth),
-    a = `${year}-${String(month+1).padStart(2,'0')}-${String(first).padStart(2,'0')}`,
-    b = `${year}-${String(month+1).padStart(2,'0')}-${String(last).padStart(2,'0')}`;
-    monthValues.push(BrainFlow.recordTotal(o,
-    r => r.dateISO >= a && r.dateISO <= b));
-  }
-  draw('monthly-chart',
-  monthLabels,
-  monthValues);
-  $('month-total').textContent = BrainFlow.moneyText(sum(monthValues));
+(()=>{
+const id=TANTAN.activeId(),o=TANTAN.getObjective(id);if(!o){location.href='index.html';return;}TANTAN.setActive(id);
+const $=x=>document.getElementById(x),m=TANTAN.metrics(o),records=o.records||[],money=TANTAN.moneyText;
+$('chart-objective').textContent=`Evolução financeira de ${o.name}`;$('chart-goal').textContent=money(o.goalCents);$('chart-total').textContent=money(m.actual);$('chart-progress').textContent=`${m.progress.toFixed(1).replace('.',',')}%`;$('chart-remaining').textContent=money(m.remaining);
+const NS='http://www.w3.org/2000/svg',COLORS={gross:'#2563EB',cost:'#F28C28',net:'#16835D',below:'#C94B4B',expected:'#8A94A6'};
+function el(t,a={},v=''){const n=document.createElementNS(NS,t);Object.entries(a).forEach(([k,x])=>n.setAttribute(k,x));if(v)n.textContent=v;return n;}
+function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+const active=TANTAN.activeDates(o),planBalance=Math.max(0,(o.goalCents||0)-(o.availableCents||0)),base=active.length?Math.floor(planBalance/active.length):0,rem=active.length?planBalance%active.length:0;
+const expectedByDate=new Map(active.map((d,i)=>[d,base+(i<rem?1:0)]));
+function totals(rs){const gross=rs.reduce((s,r)=>s+(Number(r.amountCents)||0),0),fuel=rs.reduce((s,r)=>s+(Number(r.fuelCents)||0),0),food=rs.reduce((s,r)=>s+(Number(r.foodCents)||0),0),toll=rs.reduce((s,r)=>s+(Number(r.tollCents)||0),0),fine=rs.reduce((s,r)=>s+(Number(r.fineCents)||0),0),cost=fuel+food+toll+fine;return{gross,cost,net:gross-cost,fuel,food,toll,fine};}
+function group(label,dates){const rs=records.filter(r=>dates.includes(r.dateISO));return{label,dates,...totals(rs),expected:dates.reduce((s,d)=>s+(expectedByDate.get(d)||0),0)};}
+const today=TANTAN.todayISO(),last14=active.filter(d=>d<=today).slice(-14);const daily=last14.map(d=>group(`${d.slice(8,10)}/${d.slice(5,7)}`,[d]));
+function periodStart(date){const d=TANTAN.parseDate(date);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d);}
+const weeks=new Map();active.filter(d=>d<=today).forEach(d=>{const k=periodStart(d);if(!weeks.has(k))weeks.set(k,[]);weeks.get(k).push(d);});records.forEach(r=>{if(!r.dateISO)return;const k=periodStart(r.dateISO);if(!weeks.has(k))weeks.set(k,[]);if(!weeks.get(k).includes(r.dateISO))weeks.get(k).push(r.dateISO);});
+const weekly=[...weeks.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-8).map(([k,ds])=>group(`Sem. ${k.slice(8,10)}/${k.slice(5,7)}`,ds));
+const months=new Map();active.filter(d=>d<=today).forEach(d=>{const k=d.slice(0,7);if(!months.has(k))months.set(k,[]);months.get(k).push(d);});records.forEach(r=>{if(!r.dateISO)return;const k=r.dateISO.slice(0,7);if(!months.has(k))months.set(k,[]);if(!months.get(k).includes(r.dateISO))months.get(k).push(r.dateISO);});
+const monthly=[...months.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,ds])=>group(new Date(Number(k.slice(0,4)),Number(k.slice(5,7))-1,1).toLocaleDateString('pt-BR',{month:'short',year:'2-digit'}),ds));
+const datasets={daily,weekly,monthly};
+function drawBar(svg,data){svg.append(el('line',{x1:34,y1:218,x2:485,y2:218,stroke:'#AAB49E'}));const max=Math.max(1,...data.flatMap(g=>[g.gross,g.cost,Math.max(0,g.net)])),slot=450/Math.max(1,data.length),bw=Math.min(18,slot*.19);data.forEach((g,i)=>{const x=38+i*slot+slot*.1;[['gross',g.gross],['cost',g.cost],['net',Math.max(0,g.net)]].forEach(([k,v],j)=>{const h=v/max*175;svg.append(el('rect',{x:x+j*(bw+3),y:218-h,width:bw,height:h,rx:3,fill:COLORS[k]}));});svg.append(el('text',{x:x+slot*.34,y:238,'font-size':10,fill:'#667363','text-anchor':'middle'},g.label));});}
+function drawPie(svg,data){const t=data.reduce((a,g)=>({gross:a.gross+g.gross,cost:a.cost+g.cost,net:a.net+g.net}),{gross:0,cost:0,net:0}),cx=250,cy=124,r=78,c=2*Math.PI*r,net=Math.max(0,t.net),sum=t.cost+net;if(sum<=0){svg.append(el('text',{x:250,y:130,'text-anchor':'middle','font-size':15,fill:'#667363'},'Sem dados para exibir'));return;}const cp=t.cost/sum,np=net/sum;svg.append(el('circle',{cx,cy,r,fill:'none',stroke:'#E8EEDD','stroke-width':30}),el('circle',{cx,cy,r,fill:'none',stroke:COLORS.cost,'stroke-width':30,'stroke-dasharray':`${c*cp} ${c}`,transform:`rotate(-90 ${cx} ${cy})`}),el('circle',{cx,cy,r,fill:'none',stroke:COLORS.net,'stroke-width':30,'stroke-dasharray':`${c*np} ${c}`,'stroke-dashoffset':`${-c*cp}`,transform:`rotate(-90 ${cx} ${cy})`}),el('text',{x:cx,y:cy-3,'text-anchor':'middle','font-size':12,fill:'#667363'},'Bruto'),el('text',{x:cx,y:cy+19,'text-anchor':'middle','font-size':17,'font-weight':700,fill:COLORS.gross},money(t.gross)));}
+function drawParameter(svg,data){if(!data.length){svg.append(el('text',{x:250,y:130,'text-anchor':'middle','font-size':15,fill:'#667363'},'Sem períodos para comparar'));return;}const rows=data.slice(-10),max=Math.max(1,...rows.flatMap(g=>[g.expected,g.gross])),left=130,right=470,top=28,rowH=Math.min(21,180/rows.length);rows.forEach((g,i)=>{const y=top+i*rowH,expectedW=(g.expected/max)*(right-left),actualW=(g.gross/max)*(right-left),color=g.gross>=g.expected?COLORS.net:COLORS.below;svg.append(el('text',{x:8,y:y+10,'font-size':12,fill:'#667363'},g.label),el('rect',{x:left,y,width:expectedW,height:6,rx:3,fill:COLORS.expected}),el('rect',{x:left,y:y+8,width:actualW,height:8,rx:3,fill:color}));});svg.append(el('text',{x:8,y:246,'font-size':12,fill:COLORS.expected},'Meta esperada'),el('text',{x:155,y:246,'font-size':12,fill:COLORS.net},'Realizado acima da meta'),el('text',{x:365,y:246,'font-size':12,fill:COLORS.below},'Abaixo da meta'));}
+function legend(elid,data){const t=data.reduce((a,g)=>({gross:a.gross+g.gross,cost:a.cost+g.cost,net:a.net+g.net,fuel:a.fuel+g.fuel,food:a.food+g.food,toll:a.toll+g.toll,fine:a.fine+g.fine}),{gross:0,cost:0,net:0,fuel:0,food:0,toll:0,fine:0});$(elid).innerHTML=`<span><i style="background:${COLORS.gross}"></i>Bruto: <b>${money(t.gross)}</b></span><span><i style="background:${COLORS.cost}"></i>Custos: <b>${money(t.cost)}</b></span><span><i style="background:${COLORS.net}"></i>Líquido: <b>${money(t.net)}</b></span>`;return t;}
+function render(name,mode){const data=datasets[name],svg=$(`${name}-chart`);svg.replaceChildren();if(mode==='pie')drawPie(svg,data);else if(mode==='parameter')drawParameter(svg,data);else drawBar(svg,data);const t=legend(`${name}-legend`,data);if(name==='monthly')$('monthly-note').textContent=`Custos: combustível ${money(t.fuel)} · alimentação ${money(t.food)} · pedágios ${money(t.toll)} · multas ${money(t.fine)}. ${t.net<0?'Os custos superam o bruto neste período.':'Resultado líquido = bruto menos custos operacionais.'}`;}
+document.querySelectorAll('[data-switch]').forEach(group=>{const name=group.dataset.switch;group.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{group.querySelectorAll('button').forEach(b=>{const on=b===btn;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});render(name,btn.dataset.mode);}));render(name,'bar');});
 })();

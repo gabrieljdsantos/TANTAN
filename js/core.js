@@ -1,5 +1,6 @@
-/* BrainFlow - armazenamento e cálculos compartilhados */ (() => {
-  const KEY = 'brainFlowData';
+/* TANTAN - armazenamento e cálculos compartilhados */ (() => {
+  const KEY = 'tantanData';
+  const PREVIOUS_KEY = 'brainFlowData';
   const OLD_KEY = 'driveControlMetas';
   const money = new Intl.NumberFormat('pt-BR',
   {
@@ -41,6 +42,11 @@
     activeObjectiveId: null
   });
   function migrateLegacy() {
+    const previous = localStorage.getItem(PREVIOUS_KEY);
+    if (previous && !localStorage.getItem(KEY)) {
+      localStorage.setItem(KEY, previous);
+      return;
+    }
     const raw = localStorage.getItem(OLD_KEY);
     if (!raw || localStorage.getItem(KEY)) return;
     try {
@@ -102,7 +108,7 @@
       const data = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (data && Array.isArray(data.objectives)) return data;
     } catch (error) {
-      console.warn('Dados BrainFlow inválidos.',
+      console.warn('Dados TANTAN inválidos.',
       error);
     }
     return emptyData();
@@ -174,65 +180,39 @@
     item) => sum + (Number(item.amountCents) || 0),
     0);
   }
-  function metrics(objective,
-  now = todayISO()) {
+  function metrics(objective, now = todayISO()) {
     const active = activeDates(objective);
-    const remaining = Math.max(0,
-    objective.goalCents - objective.availableCents - recordTotal(objective));
+    const records = objective.records || [];
+    const planBalance = Math.max(0, Number(objective.goalCents || 0) - Number(objective.availableCents || 0));
     const elapsed = active.filter(date => date <= now);
-    const future = active.filter(date => date >= now);
-    const planBalance = Math.max(0,
-    objective.goalCents - objective.availableCents);
-    const wholeDaily = active.length ? Math.floor(planBalance / active.length): 0;
-    const remainder = active.length ? planBalance % active.length: 0;
-    const expected = objective.availableCents + wholeDaily * elapsed.length + Math.min(elapsed.length,
-    remainder);
-    const actual = objective.availableCents + recordTotal(objective,
-    item => item.dateISO <= now);
-    const ratio = expected > 0 ? actual / expected * 100: (actual > 0 ? 100: 0);
-    const todayRecords = (objective.records || []).filter(item => item.dateISO === now);
-    const todayTotal = todayRecords.reduce((s,
-    item) => s + item.amountCents,
-    0);
-    const beforeToday = objective.availableCents + recordTotal(objective,
-    item => item.dateISO < now);
-    const balanceBeforeToday = Math.max(0,
-    objective.goalCents - beforeToday);
+    const future = active.filter(date => date > now);
+    const remaining = Math.max(0, Number(objective.goalCents || 0) - Number(objective.availableCents || 0) - recordTotal(objective));
+    const elapsedCount = elapsed.length;
+    const baseDaily = active.length ? Math.floor(planBalance / active.length) : 0;
+    const remainder = active.length ? planBalance % active.length : 0;
+    const expected = Number(objective.availableCents || 0) + baseDaily * elapsedCount + Math.min(elapsedCount, remainder);
+    const actual = Number(objective.availableCents || 0) + recordTotal(objective, item => item.dateISO <= now);
+    const ratio = expected > 0 ? actual / expected * 100 : (actual > 0 ? 100 : 0);
+    const todayTotal = records.filter(item => item.dateISO === now).reduce((sum, item) => sum + (Number(item.amountCents) || 0), 0);
     const remainingDays = active.filter(date => date >= now).length;
-    const todayTarget = active.includes(now) && remainingDays ? Math.ceil(balanceBeforeToday / remainingDays): 0;
-    const neededDaily = remainingDays ? Math.ceil(remaining / remainingDays): 0;
-    const plannedDaily = active.length ? Math.ceil(planBalance / active.length): 0;
-    const recoveryPct = plannedDaily > 0 ? Math.max(0,
-    (neededDaily / plannedDaily - 1) * 100): 0;
-    const progress = Math.min(100,
-    objective.goalCents ? actual / objective.goalCents * 100: 0);
+    const neededDaily = remainingDays ? Math.ceil(remaining / remainingDays) : 0;
+    const plannedDaily = active.length ? Math.ceil(planBalance / active.length) : 0;
+    const todayTarget = active.includes(now) ? neededDaily : 0;
+    const recoveryPct = plannedDaily > 0 ? Math.max(0, (neededDaily / plannedDaily - 1) * 100) : 0;
+    const progress = objective.goalCents ? Math.min(100, actual / objective.goalCents * 100) : 0;
     return {
-      active,
-      elapsed,
-      future,
-      remaining,
-      expected,
-      actual,
-      ratio,
-      todayTotal,
-      todayTarget,
-      remainingDays,
-      neededDaily,
-      plannedDaily,
-      recoveryPct,
-      progress,
-      isBefore: now < objective.startDate,
-      isAfter: now > objective.endDate,
-      isActive: active.includes(now),
-      startDistance: Math.max(0,
-      Math.round((parseDate(objective.startDate) - parseDate(now)) / 86400000))
+      active, elapsed, future, remaining, expected, actual, ratio, todayTotal,
+      todayTarget, remainingDays, neededDaily, plannedDaily, recoveryPct, progress,
+      isBefore: now < objective.startDate, isAfter: now > objective.endDate,
+      isActive: active.includes(now), startDistance: Math.max(0, Math.round((parseDate(objective.startDate) - parseDate(now)) / 86400000))
     };
   }
   function addRecord(objective,
   amountCents,
   source,
   dateISO = todayISO(),
-  note = '') {
+  note = '',
+  details = {}) {
     objective.records = objective.records || [];
     objective.records.push({
       id: uid(),
@@ -240,12 +220,18 @@
       source,
       dateISO,
       createdAt: new Date().toISOString(),
+      time: details.time || new Date().toTimeString().slice(0,5),
+      grossCents: Number(details.grossCents) || 0,
+      fuelCents: Number(details.fuelCents) || 0,
+      foodCents: Number(details.foodCents) || 0,
+      tollCents: Number(details.tollCents) || 0,
+      fineCents: Number(details.fineCents) || 0,
       note
     });
     upsert(objective);
   }
   function applyTheme() {
-    const theme = localStorage.getItem('brainFlowTheme') || 'dark';
+    const theme = localStorage.getItem('tantanTheme') || localStorage.getItem('brainFlowTheme') || 'light';
     document.documentElement.dataset.theme = theme;
     document.querySelectorAll('[data-theme-toggle]').forEach(button => {
       button.innerHTML = theme === 'dark' ? '<span aria-hidden="true">☀</span>': '<span aria-hidden="true">☾</span>';
@@ -258,8 +244,8 @@
     applyTheme();
     document.querySelectorAll('[data-theme-toggle]').forEach(button => button.addEventListener('click',
     () => {
-      const next = (localStorage.getItem('brainFlowTheme') || 'dark') === 'dark' ? 'light': 'dark';
-      localStorage.setItem('brainFlowTheme',
+      const next = (localStorage.getItem('tantanTheme') || localStorage.getItem('brainFlowTheme') || 'light') === 'dark' ? 'light': 'dark';
+      localStorage.setItem('tantanTheme',
       next);
       applyTheme();
     }));
@@ -275,7 +261,7 @@
   }
   document.addEventListener('DOMContentLoaded',
   initShared);
-  window.BrainFlow = {
+  window.TANTAN = {
     KEY,
     money,
     todayISO,
