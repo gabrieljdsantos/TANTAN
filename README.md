@@ -1,12 +1,16 @@
 # TANTAN — Gestão Financeira para Motoristas de Aplicativo
 
 <p align="center">
-  <strong>Organize seus ganhos. Acompanhe seus objetivos. Evolua financeiramente.</strong>
+  <strong>Seu trabalho move a cidade. Seu futuro também.</strong>
+</p>
+
+<p align="center">
+  Organize seus ganhos, acompanhe seus objetivos e tenha mais controle sobre seu dinheiro.
 </p>
 
 <p align="center">
   <a href="https://gabrieljdsantos.github.io/TANTAN/">
-    <img src="https://img.shields.io/badge/ACESSAR%20APLICATIVO-2563EB?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Acessar TANTAN">
+    <img src="https://img.shields.io/badge/ACESSAR%20E%20TESTAR%20O%20TANTAN-2563EB?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Acessar e testar o TANTAN">
   </a>
 </p>
 
@@ -24,50 +28,129 @@
 
 O **TANTAN** é uma aplicação web desenvolvida especialmente para motoristas de aplicativo que desejam organizar sua vida financeira, estabelecer objetivos e acompanhar sua evolução por meio de ferramentas simples e intuitivas.
 
-A proposta é ajudar quem trabalha dirigindo a planejar quanto deseja guardar, registrar seus depósitos e visualizar seus resultados ao longo do tempo.
+A proposta é transformar o planejamento financeiro em algo mais prático, permitindo que o motorista acompanhe seus ganhos, controle seus gastos e visualize o progresso de suas conquistas.
+
+## Conheça algumas telas do aplicativo
+
+### Página inicial
+
+A tela inicial apresenta a identidade visual do TANTAN e permite começar a organizar os objetivos financeiros.
+
+### Criação e personalização de objetivos
+
+O usuário pode criar objetivos personalizados, escolhendo:
+
+- Nome do objetivo.
+- Categoria.
+- Cor de identificação.
+- Ícone ou emoji.
+- Valor que deseja alcançar.
+- Saldo inicial.
+- Data de início e data final.
+- Dias de trabalho e folga.
+
+O planejamento também permite selecionar os dias ativos e personalizar o calendário de acordo com a rotina de trabalho.
+
+### Painel de acompanhamento financeiro
+
+Cada objetivo possui um painel com informações importantes:
+
+- Saldo atual depositado.
+- Valor que falta depositar.
+- Meta diária atual.
+- Data final do objetivo.
+- Percentual de progresso.
+- Quantidade de dias restantes.
+
+O painel também disponibiliza atalhos para acessar o extrato, editar o objetivo, consultar os gráficos e adicionar dinheiro.
+
+### Registro de depósitos
+
+O aplicativo permite registrar depósitos com informações como:
+
+- Valor depositado.
+- Data do depósito.
+- Horário do depósito.
+- Observações.
+
+Assim, o usuário consegue acompanhar os valores adicionados ao longo do planejamento.
+
+### Controle de custos operacionais
+
+Durante o registro de valores, também é possível informar os gastos relacionados ao trabalho:
+
+- Combustível.
+- Alimentação.
+- Pedágios.
+- Multas.
+
+Esses registros ajudam a visualizar melhor os custos da atividade e acompanhar o resultado financeiro.
 
 ## Principais funcionalidades
 
 ### Planejamento financeiro
 
-- Criação de objetivos financeiros personalizados.
-- Escolha de nome, categoria, ícone e cor.
-- Definição do valor desejado e saldo inicial.
-- Configuração das datas de início e término.
-- Planejamento dos dias de trabalho e folga.
+- Criação de múltiplos objetivos.
+- Personalização de categorias, cores e ícones.
+- Definição de valores e prazos.
+- Configuração de saldo inicial.
+- Planejamento de dias trabalhados e folgas.
 - Cálculo automático da meta diária necessária.
 
-### Controle de depósitos
+### Controle financeiro
 
-- Registro de valores depositados.
-- Acompanhamento do saldo atual.
-- Visualização do valor restante para concluir o objetivo.
-- Registro de custos operacionais:
-  - Combustível;
-  - Alimentação;
-  - Multas;
-  - Pedágios.
-- Histórico das movimentações financeiras.
+- Registro de depósitos.
+- Acompanhamento do saldo acumulado.
+- Controle de custos operacionais.
+- Histórico de movimentações.
+- Consulta e edição dos objetivos.
+- Possibilidade de excluir objetivos.
 
 ### Gráficos e acompanhamento
 
-- Desempenho diário, semanal e mensal.
+- Desempenho diário.
+- Desempenho semanal.
+- Desempenho mensal.
 - Comparação entre meta esperada e valor realizado.
-- Visualizações em gráficos de colunas e pizza.
+- Gráficos de colunas e pizza.
 - Acompanhamento do faturamento bruto, custos operacionais e resultado líquido.
 
 ### Experiência e personalização
 
 - Interface adaptada para computadores e dispositivos móveis.
 - Tema claro e escuro.
-- Objetivos com cores, categorias e ícones personalizados.
-- Indicadores visuais de progresso financeiro e dias restantes.
+- Objetivos personalizados.
+- Indicadores visuais de progresso.
+- Calendário de dias ativos e folgas.
+- Navegação entre as funcionalidades de cada objetivo.
+
+---
+
+## Ainda há muito mais para explorar!
+
+As telas apresentadas mostram apenas uma parte da experiência do TANTAN.
+
+Existem outras funcionalidades para conhecer e testar, como o extrato financeiro, os gráficos detalhados, o gerenciamento dos objetivos, a edição e exclusão de metas e os diferentes recursos de acompanhamento.
+
+**Quero convidar você a acessar o aplicativo e explorar cada funcionalidade!**
+
+Sua participação é importante para identificar melhorias, encontrar possíveis problemas e tornar o TANTAN cada vez mais completo.
+
+<p align="center">
+  <a href="https://gabrieljdsantos.github.io/TANTAN/">
+    <img src="https://img.shields.io/badge/CLIQUE%20AQUI%20E%20TESTE%20O%20TANTAN-16835D?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Testar o TANTAN">
+  </a>
+</p>
+
+Se testar o projeto, fique à vontade para compartilhar sua opinião, sugestões e ideias de novas funcionalidades.
 
 ---
 
 ## Armazenamento de dados
 
 Atualmente, o TANTAN utiliza o **LocalStorage**, tecnologia do navegador que permite armazenar informações diretamente no dispositivo do usuário.
+
+Isso significa que:
 
 - Os objetivos ficam salvos no navegador.
 - Os depósitos e movimentações permanecem armazenados localmente.
@@ -77,6 +160,8 @@ Atualmente, o TANTAN utiliza o **LocalStorage**, tecnologia do navegador que per
 **Importante:** o TANTAN ainda não possui banco de dados ou sincronização em nuvem. As informações não são compartilhadas automaticamente entre diferentes dispositivos ou navegadores.
 
 A limpeza dos dados do navegador ou a perda dos dados locais pode ocasionar a perda dos registros.
+
+---
 
 ## Tecnologias utilizadas
 
@@ -88,7 +173,7 @@ A limpeza dos dados do navegador ou a perda dos dados locais pode ocasionar a pe
 | SVG | Elementos gráficos |
 | LocalStorage | Armazenamento local |
 
-## Como executar o projeto
+## Como executar o projeto localmente
 
 1. Baixe ou clone este repositório.
 2. Extraia os arquivos, caso tenha baixado o ZIP.
@@ -99,6 +184,8 @@ Também é possível utilizar a extensão Live Server do Visual Studio Code.
 
 Não é necessário instalar banco de dados ou dependências para executar a versão atual.
 
+---
+
 ## Público-alvo
 
 O TANTAN foi desenvolvido especialmente para motoristas de aplicativo que desejam:
@@ -108,6 +195,7 @@ O TANTAN foi desenvolvido especialmente para motoristas de aplicativo que deseja
 - Controlar os custos do trabalho.
 - Acompanhar seus depósitos.
 - Visualizar seu progresso financeiro.
+- Ter mais clareza sobre sua organização financeira.
 
 ---
 
